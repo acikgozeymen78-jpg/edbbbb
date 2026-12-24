@@ -161,5 +161,91 @@ addEventListener('keydown',e=>{if(e.key==='d'||e.key==='D'){DEBUG_PORTALS=!DEBUG
 cv.onclick=e=>{if(!DEBUG_PORTALS)return;const s=SCENES[Math.floor(cur/U)],c=camera(s,clamp((cur%U-3)/2),clamp((cur%U)/3));
  $('#dbg').hidden=false;$('#dbg').textContent=`${s.name}: x ${((e.clientX-c.x)/c.w).toFixed(4)}  y ${((e.clientY-c.y)/c.h).toFixed(4)}`};
 </script>
+ <style>
+  #mini-kronometre {
+    position: fixed;
+    right: 10px;
+    bottom: 10px;
+    z-index: 9999;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #e6edf3;
+    background: rgba(13, 17, 23, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
+    user-select: none;
+  }
+  #mini-kronometre button {
+    all: unset;
+    cursor: pointer;
+    padding: 1px 4px;
+    border-radius: 4px;
+    opacity: 0.85;
+  }
+  #mini-kronometre button:hover {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.12);
+  }
+</style>
+
+<div id="mini-kronometre" aria-label="Kronometre">
+  <span id="krono-sure">00:00.0</span>
+  <button type="button" id="krono-baslat" title="Başlat / Duraklat">▶</button>
+  <button type="button" id="krono-sifirla" title="Sıfırla">↺</button>
+</div>
+
+<script>
+  (() => {
+    const sureEl = document.getElementById("krono-sure");
+    const baslatBtn = document.getElementById("krono-baslat");
+    const sifirlaBtn = document.getElementById("krono-sifirla");
+
+    let calisiyor = false;
+    let baslangic = 0;
+    let gecen = 0;
+    let rafId = null;
+
+    function formatla(ms) {
+      const toplamOnda = Math.floor(ms / 100);
+      const dk = Math.floor(toplamOnda / 600);
+      const sn = Math.floor((toplamOnda % 600) / 10);
+      const onda = toplamOnda % 10;
+      return `${String(dk).padStart(2, "0")}:${String(sn).padStart(2, "0")}.${onda}`;
+    }
+
+    function guncelle() {
+      const aktifMs = calisiyor ? gecen + (performance.now() - baslangic) : gecen;
+      sureEl.textContent = formatla(aktifMs);
+      if (calisiyor) rafId = requestAnimationFrame(guncelle);
+    }
+
+    baslatBtn.addEventListener("click", () => {
+      if (!calisiyor) {
+        calisiyor = true;
+        baslangic = performance.now();
+        baslatBtn.textContent = "❚❚";
+        rafId = requestAnimationFrame(guncelle);
+      } else {
+        calisiyor = false;
+        gecen += performance.now() - baslangic;
+        baslatBtn.textContent = "▶";
+        cancelAnimationFrame(rafId);
+        guncelle();
+      }
+    });
+
+    sifirlaBtn.addEventListener("click", () => {
+      calisiyor = false;
+      gecen = 0;
+      baslatBtn.textContent = "▶";
+      cancelAnimationFrame(rafId);
+      guncelle();
+    });
+  })();
+</script>
 </body>
 </html>
