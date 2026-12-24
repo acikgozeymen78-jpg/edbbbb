@@ -164,31 +164,48 @@ cv.onclick=e=>{if(!DEBUG_PORTALS)return;const s=SCENES[Math.floor(cur/U)],c=came
  <style>
   #mini-kronometre {
     position: fixed;
-    right: 10px;
-    bottom: 10px;
+    right: 14px;
+    bottom: 14px;
     z-index: 9999;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 4px 8px;
-    font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
-    color: #e6edf3;
-    background: rgba(13, 17, 23, 0.78);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    gap: 8px;
+    padding: 7px 12px;
+    font: 600 14px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #f0f6fc;
+    background: rgba(13, 17, 23, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 999px;
-    backdrop-filter: blur(6px);
+    backdrop-filter: blur(8px);
     user-select: none;
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+  }
+  #mini-kronometre.krono-yesil {
+    background: rgba(22, 163, 74, 0.92);
+    border-color: rgba(187, 247, 208, 0.55);
+    color: #ffffff;
+  }
+  #mini-kronometre.krono-sari {
+    background: rgba(202, 138, 4, 0.94);
+    border-color: rgba(254, 240, 138, 0.65);
+    color: #111827;
+  }
+  #mini-kronometre.krono-kirmizi {
+    background: rgba(220, 38, 38, 0.94);
+    border-color: rgba(254, 202, 202, 0.65);
+    color: #ffffff;
   }
   #mini-kronometre button {
     all: unset;
     cursor: pointer;
-    padding: 1px 4px;
-    border-radius: 4px;
-    opacity: 0.85;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 13px;
+    opacity: 0.9;
   }
   #mini-kronometre button:hover {
     opacity: 1;
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.18);
   }
 </style>
 
@@ -200,6 +217,7 @@ cv.onclick=e=>{if(!DEBUG_PORTALS)return;const s=SCENES[Math.floor(cur/U)],c=came
 
 <script>
   (() => {
+    const kutuEl = document.getElementById("mini-kronometre");
     const sureEl = document.getElementById("krono-sure");
     const baslatBtn = document.getElementById("krono-baslat");
     const sifirlaBtn = document.getElementById("krono-sifirla");
@@ -217,9 +235,22 @@ cv.onclick=e=>{if(!DEBUG_PORTALS)return;const s=SCENES[Math.floor(cur/U)],c=came
       return `${String(dk).padStart(2, "0")}:${String(sn).padStart(2, "0")}.${onda}`;
     }
 
+    function renkGuncelle(ms) {
+      const dakika = ms / 60000;
+      kutuEl.classList.remove("krono-yesil", "krono-sari", "krono-kirmizi");
+      if (dakika >= 3) {
+        kutuEl.classList.add("krono-kirmizi");
+      } else if (dakika >= 2) {
+        kutuEl.classList.add("krono-sari");
+      } else if (dakika >= 1) {
+        kutuEl.classList.add("krono-yesil");
+      }
+    }
+
     function guncelle() {
       const aktifMs = calisiyor ? gecen + (performance.now() - baslangic) : gecen;
       sureEl.textContent = formatla(aktifMs);
+      renkGuncelle(aktifMs);
       if (calisiyor) rafId = requestAnimationFrame(guncelle);
     }
 
@@ -245,6 +276,8 @@ cv.onclick=e=>{if(!DEBUG_PORTALS)return;const s=SCENES[Math.floor(cur/U)],c=came
       cancelAnimationFrame(rafId);
       guncelle();
     });
+
+    guncelle();
   })();
 </script>
 </body>
