@@ -366,5 +366,134 @@ cv.onclick=e=>{if(!DEBUG_PORTALS)return;const s=SCENES[Math.floor(cur/U)],c=came
     guncelle();
   })();
 </script>
+ <style>
+  #son-tesekkur {
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: radial-gradient(circle at 50% 45%, rgba(7, 11, 20, 0.86), rgba(4, 7, 13, 0.96));
+    backdrop-filter: blur(10px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.55s ease, visibility 0.55s ease;
+  }
+  #son-tesekkur.acik {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  #son-tesekkur-kutu {
+    text-align: center;
+    max-width: min(860px, 92vw);
+  }
+  #son-tesekkur svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .hello-cizgi {
+    fill: none;
+    stroke: url(#helloAltinTurkuaz);
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 2600;
+    stroke-dashoffset: 2600;
+    filter: drop-shadow(0 0 14px rgba(0, 168, 198, 0.35));
+  }
+  .hello-dolgu {
+    font: 600 clamp(30px, 5.4vw, 66px)/1.2 "Marcellus", Georgia, serif;
+    fill: #eef1f6;
+    opacity: 0;
+    letter-spacing: 0.02em;
+  }
+  #son-tesekkur.acik .hello-cizgi {
+    animation: helloCiz 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  #son-tesekkur.acik .hello-dolgu {
+    animation: helloBelir 0.85s ease 1.45s forwards;
+  }
+  #son-tesekkur-kapat {
+    margin-top: 24px;
+    padding: 8px 18px;
+    font: 500 13px/1 "Source Sans 3", system-ui, sans-serif;
+    color: #eef1f6;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(212, 175, 55, 0.55);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  #son-tesekkur-kapat:hover {
+    background: rgba(212, 175, 55, 0.2);
+  }
+  @keyframes helloCiz {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes helloBelir {
+    to {
+      opacity: 1;
+    }
+  }
+</style>
+
+<div id="son-tesekkur" aria-hidden="true">
+  <div id="son-tesekkur-kutu">
+    <svg viewBox="0 0 1200 260" role="img" aria-label="Beni dinlediğiniz için teşekkürler">
+      <defs>
+        <linearGradient id="helloAltinTurkuaz" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#00A8C6" />
+          <stop offset="55%" stop-color="#EEF1F6" />
+          <stop offset="100%" stop-color="#D4AF37" />
+        </linearGradient>
+      </defs>
+      <text x="50%" y="56%" text-anchor="middle" dominant-baseline="middle" class="hello-cizgi" style="font:600 clamp(30px,5.4vw,66px)/1.2 'Marcellus',Georgia,serif;letter-spacing:0.02em;">
+        Beni dinlediğiniz için teşekkürler
+      </text>
+      <text x="50%" y="56%" text-anchor="middle" dominant-baseline="middle" class="hello-dolgu">
+        Beni dinlediğiniz için teşekkürler
+      </text>
+    </svg>
+    <button type="button" id="son-tesekkur-kapat">Başa dön</button>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const katman = document.getElementById("son-tesekkur");
+    const basaDonBtn = document.getElementById("son-tesekkur-kapat");
+    let gosterildi = false;
+
+    function sonKontrol() {
+      const kalan = document.documentElement.scrollHeight - (window.scrollY + window.innerHeight);
+      const enSonda = kalan <= 2 && document.documentElement.scrollHeight > window.innerHeight + 10;
+
+      if (enSonda && !gosterildi) {
+        gosterildi = true;
+        katman.classList.add("acik");
+        katman.setAttribute("aria-hidden", "false");
+      } else if (kalan > 140 && gosterildi) {
+        gosterildi = false;
+        katman.classList.remove("acik");
+        katman.setAttribute("aria-hidden", "true");
+      }
+    }
+
+    basaDonBtn.addEventListener("click", () => {
+      gosterildi = false;
+      katman.classList.remove("acik");
+      katman.setAttribute("aria-hidden", "true");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    addEventListener("scroll", sonKontrol, { passive: true });
+    addEventListener("resize", sonKontrol, { passive: true });
+  })();
+</script>
 </body>
 </html>
