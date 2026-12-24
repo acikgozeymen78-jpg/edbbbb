@@ -161,169 +161,6 @@ addEventListener('keydown',e=>{if(e.key==='d'||e.key==='D'){DEBUG_PORTALS=!DEBUG
 cv.onclick=e=>{if(!DEBUG_PORTALS)return;const s=SCENES[Math.floor(cur/U)],c=camera(s,clamp((cur%U-3)/2),clamp((cur%U)/3));
  $('#dbg').hidden=false;$('#dbg').textContent=`${s.name}: x ${((e.clientX-c.x)/c.w).toFixed(4)}  y ${((e.clientY-c.y)/c.h).toFixed(4)}`};
 </script>
-<!doctype html>
-<html lang="tr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Müzede Sonsuz Yolculuk — Türk Birliği</title>
-<meta name="claude:search" content="Dört tablonun içine sırayla girilen, scroll ile ilerleyen Türkçe bir sanal müze sayfası. Türk dünyasının tarihini, yazı kültürünü, İpek Yolu mirasını ve güncel iş birliğini anlatır. Koyu galeri görünümünde, turkuaz ve altın vurgulu.">
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#070B14;--t:#00A8C6;--g:#D4AF37;--ink:#EEF1F6;color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-*{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-h1,h2,blockquote{font-family:Marcellus,Georgia,serif;font-weight:400}
-h1{font-size:15px;color:var(--g);position:fixed;z-index:2;top:calc(16px + env(safe-area-inset-top,0px));left:5vw;text-shadow:0 1px 8px #000;background:#070b14b8;padding:4px 10px;border-radius:4px;margin-left:-10px}
-#panel{position:fixed;z-index:2;left:5vw;top:50%;width:min(430px,90vw);max-height:80%;overflow:auto;padding:28px;background:linear-gradient(150deg,#070b14ee,#070b14c4);backdrop-filter:blur(12px);border:1px solid #d4af3755;border-radius:4px;transform:translateY(-50%)}
-h2{font-size:clamp(25px,3vw,36px);line-height:1.15;margin-bottom:14px;text-wrap:balance}
-p+p{margin-top:12px}
-blockquote{font-size:21px;line-height:1.45;border-left:2px solid var(--g);padding-left:16px;margin-bottom:16px}
-cite{display:block;font:normal 14px "Source Sans 3",sans-serif;color:var(--g);margin-top:6px}
-dl div{padding:10px 0;border-top:1px solid #00a8c655}
-dt{color:var(--t);font-weight:600}
-nav{position:fixed;z-index:3;right:8px;top:50%;transform:translateY(-50%);display:grid}
-nav button{width:44px;height:44px;background:none;border:0;cursor:pointer}
-nav button::after{content:"";display:block;width:10px;height:10px;margin:auto;border:1px solid var(--g);transform:rotate(45deg);box-shadow:0 0 6px #000}
-nav button[aria-current=true]::after{background:var(--g)}
-button:focus-visible{outline:2px solid var(--t)}
-#bar{position:fixed;z-index:3;left:0;top:env(safe-area-inset-top,0px);height:3px;width:100%;background:var(--t);transform-origin:0 50%;transform:scaleX(0)}
-#hint{position:fixed;z-index:2;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);color:var(--g);text-align:center;text-shadow:0 1px 6px #000;pointer-events:none}
-#hint::after{content:"";display:block;width:1px;height:28px;margin:6px auto 0;background:var(--g);animation:drop 1.6s ease-in-out infinite}
-@keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-@media(prefers-reduced-motion:reduce){#hint::after{animation:none}}
-@media(max-width:720px){#hint{display:none}}
-#dbg{position:fixed;z-index:4;bottom:8px;left:8px;font:13px monospace;background:#000c;padding:4px 8px}
-@media(max-width:720px){#panel{top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:none;max-height:48%;padding:18px;font-size:16px}nav{top:30%;right:0}}
-</style>
-</head>
-<body>
-<h1>Müzede Sonsuz Yolculuk — Türk Birliği</h1>
-<canvas id="c" role="img"></canvas>
-<div id="bar"></div>
-<nav aria-label="Sahneler"></nav>
-<main id="panel">Sahneler yükleniyor…</main>
-<div id="hint" aria-hidden="true">Kaydırın</div>
-<div id="dbg" hidden></div>
-<div id="track"></div>
-<script>
-// Kalibrasyon: "D" tuşu veya adres sonuna #debug. Tıklanan noktanın x,y değeri sol altta görünür.
-let ready=false;
-let DEBUG_PORTALS = location.hash === '#debug';
-
-// x,y = portalın MERKEZİ; w,h = tablonun iç alanı (hepsi görsele oranla 0..1)
-// scaleTo: null = portal ekranı tam kaplayana kadar otomatik; son sahnede sayı
-const SCENES = [
- {name:'Bozkır',src:'assets/scene-1.jpg',portal:{x:.5975,y:.4616,w:.049,h:.127,scaleTo:null},
-  alt:'Müzede atlıları gösteren büyük tablo; içinde şövalede bir yazıt taşı resmi',
-  h:'Bozkırdan başlayan ortak yol',
-  p:['Altaylar’dan Anadolu’ya uzanan geniş coğrafyada Türk toplulukları göçle, ticaretle ve devlet kurarak iz bıraktı. At, bu uzak mesafeleri birbirine bağlayan yol arkadaşıydı.','552’de kurulan Göktürk Kağanlığı, “Türk” adını taşıyan ilk büyük devlet olarak ortak hafızada özel bir yer tutar. Şimdi şövaledeki taşa yaklaşın.'],
-  q:'Birlik olmayınca dirlik olmaz.',by:'Türk atasözü',
-  c:[['552','Göktürk Kağanlığı’nın kuruluşu'],['Toy ve kurultay','Kararların birlikte görüşüldüğü meclis geleneği'],['Ortak miras','Destanlar, atlı kültür ve komşu diller']]},
- {name:'Yazıt',src:'assets/scene-2.jpg',portal:{x:.5,y:.57,w:.226,h:.285,scaleTo:null},
-  alt:'Eski harflerle kazınmış taş; ortasında Semerkant medresesi tablosu',
-  h:'Taşa kazınan söz',
-  p:['Moğolistan’daki Orhun Yazıtları, Türkçenin en kapsamlı erken metinleri arasındadır. Kül Tigin ve Bilge Kağan adına dikilen taşlar halka doğrudan seslenir.','Danimarkalı dilbilimci Vilhelm Thomsen yazıyı 1893’te çözdü. Böylece taşlar yeniden konuşmaya başladı: devlet, sorumluluk ve birlik üzerine.'],
-  q:'Üstte gök çökmedikçe, altta yer delinmedikçe, ilini ve töreni kim bozabilir?',by:'Orhun Yazıtları’ndan, günümüz Türkçesiyle',
-  c:[['732 ve 735','Kül Tigin ve Bilge Kağan yazıtları'],['Köktürk alfabesi','Sesleri taşa aktaran özgün yazı'],['1893','Thomsen’in çözümü']]},
- {name:'Semerkant',src:'assets/scene-3.jpg',portal:{x:.499,y:.721,w:.162,h:.189,scaleTo:null},
-  alt:'Çinili Semerkant eyvanı; önünde bayraklı bir tören tablosu',
-  h:'İpek Yolu’nda yükselen miras',
-  p:['Semerkant, kervanlarla birlikte bilginin, zanaatın ve dillerin de buluştuğu bir kavşaktı. Çinilerdeki geometri, matematik ile sanatın ortak işidir.','Uluğ Bey burada medrese ve rasathane kurdurdu. Buhara’dan İstanbul’a uzanan yapılar, farklı dönemlerin birbirinden öğrendiğini gösterir.'],
-  q:'Gücümüzden şüphe eden, yaptığımız binalara baksın.',by:'Timur’a atfedilir',
-  c:[['1417–1420','Uluğ Bey Medresesi’nin yapımı'],['2001','Semerkant UNESCO Dünya Mirası Listesi’nde'],['İpek Yolu','Mal, fikir ve ustalık alışverişi']]},
- {name:'Gelecek',src:'assets/scene-4.jpg',portal:{x:.499,y:.714,w:.19,h:.09,scaleTo:1.55},
-  alt:'Boğaz manzarasında bayraklar ve altın amblem çevresinde tören',
-  h:'Dilde, fikirde, işte birlik',
-  p:['2009 Nahçıvan Anlaşması ile kurulan Türk Konseyi, 2021’de Türk Devletleri Teşkilatı adını aldı. Üyeleri Azerbaycan, Kazakistan, Kırgızistan, Özbekistan ve Türkiye’dir.','Macaristan, Türkmenistan ve KKTC gözlemcidir. 30 Ekim 2026 Ankara Zirvesi ile dönem başkanlığı Türkiye’ye geçti; ulaştırma, ticaret ve güvenlik gündemin başlıkları arasındaydı.'],
-  q:'Dilde, fikirde, işte birlik.',by:'İsmail Gaspıralı',
-  c:[['Bağlantı','Orta Koridor üzerinde ulaştırma ve ticaret'],['Kültür ve eğitim','Ortak alfabe çalışmaları, öğrenci değişimi'],['5 üye, 3 gözlemci','Aralık 2026 itibarıyla']],
-  end:['Yolculuk bu salonda bitmez.','Aynı kökten gelen halklar, farklı seslerini koruyarak ortak bir gelecek kurabilir: birbirini okuyarak, dinleyerek ve birlikte üreterek.']}
-];
-
-const $=s=>document.querySelector(s), cv=$('#c'), ctx=cv.getContext('2d'), panel=$('#panel'), nav=$('nav');
-const N=SCENES.length, U=5, still=matchMedia('(prefers-reduced-motion: reduce)');
-const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), lerp=(a,b,t)=>a+(b-a)*t, ease=t=>t*t*(3-2*t);
-let W,H,cur=0,target=0,last=0,shown='',raf=0;
-
-// Sahnenin durağan hali: cover; dar ekranda portal görünür kalacak şekilde kaydırılır
-function rest(s){const i=s.img,k=Math.max(W/i.naturalWidth,H/i.naturalHeight),w=i.naturalWidth*k,h=i.naturalHeight*k;
- return{w,h,x:clamp(W/2-s.portal.x*w,W-w,0),y:clamp(H/2-s.portal.y*h,H-h,0)}}
-
-function camera(s,t,d=0){const r=rest(s),p=s.portal,z=lerp(t,ease(t),.6);
- const max=p.scaleTo||Math.max(W/(p.w*r.w),H/(p.h*r.h))*1.01, k=Math.exp(lerp(.07*d,Math.log(max),z));
- const px=r.x+p.x*r.w, py=r.y+p.y*r.h, a=ease(clamp(t*1.6)); // önce hizala
- const cx=clamp(lerp(px,W/2,a), W-k*(r.x+r.w-px), k*(px-r.x)), cy=clamp(lerp(py,H/2,a), H-k*(r.y+r.h-py), k*(py-r.y));
- return{x:cx-(px-r.x)*k,y:cy-(py-r.y)*k,w:r.w*k,h:r.h*k,cx,cy,pw:p.w*r.w*k,ph:p.h*r.h*k}}
-
-function draw(){
- const i=clamp(Math.floor(cur/U)||0,0,N-1), u=cur-i*U, s=SCENES[i], nx=SCENES[i+1];
- let t=clamp((u-3)/2); if(still.matches) t=0;
- const c=camera(s,t,still.matches?0:clamp(u/3));
- ctx.fillStyle='#070B14';ctx.fillRect(0,0,W,H);
- ctx.globalAlpha=1;ctx.drawImage(s.img,c.x,c.y,c.w,c.h);
- if(nx&&still.matches&&u>4){const r=rest(nx);ctx.globalAlpha=u-4;ctx.drawImage(nx.img,r.x,r.y,r.w,r.h)}
- else if(nx&&t>0){ // sonraki sahne portal dikdörtgeninin içinde büyür
-  const r=rest(nx), k=Math.min(1,Math.max(c.pw/W,c.ph/H)), b=k**4;
-  const mx=lerp(c.cx,W/2,b), my=lerp(c.cy,H/2,b);
-  ctx.save();ctx.beginPath();ctx.rect(c.cx-c.pw/2,c.cy-c.ph/2,c.pw,c.ph);ctx.clip();
-  ctx.globalAlpha=ease(clamp((t-.08)/.34));
-  ctx.drawImage(nx.img,mx+(r.x-W/2)*k,my+(r.y-H/2)*k,r.w*k,r.h*k);ctx.restore();
- }
- ctx.globalAlpha=1;
- const v=Math.sin(Math.PI*t)*.6;
- if(v>.01){const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.hypot(W,H)*.6);
-  g.addColorStop(0,'rgba(7,11,20,0)');g.addColorStop(1,`rgba(7,11,20,${v})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
- if(DEBUG_PORTALS){ctx.strokeStyle='#ff3b6b';ctx.lineWidth=1;ctx.strokeRect(c.cx-c.pw/2,c.cy-c.ph/2,c.pw,c.ph);
-  ctx.beginPath();ctx.moveTo(c.cx-18,c.cy);ctx.lineTo(c.cx+18,c.cy);ctx.moveTo(c.cx,c.cy-18);ctx.lineTo(c.cx,c.cy+18);ctx.stroke()}
-
- // metin: 3 adım (anlatı, alıntı, bilgi kartları), sonra portal geçişi
- const last4=i===N-1, step=last4&&u>=3?3:Math.min(2,Math.floor(u));
- const key=i+'-'+step;
- if(key!==shown){shown=key;panel.scrollTop=0;
-  panel.innerHTML=step===0?`<h2>${s.h}</h2>${s.p.map(x=>`<p>${x}</p>`).join('')}`
-   :step===1?`<blockquote>${s.q}<cite>${s.by}</cite></blockquote><p>Devam etmek için kaydırın.</p>`
-   :step===2?`<h2>Kısa bilgiler</h2><dl>${s.c.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`
-   :`<h2>${s.end[0]}</h2><p>${s.end[1]}</p>`;
-  [...nav.children].forEach((b,j)=>b.setAttribute('aria-current',j===i));cv.setAttribute('aria-label',s.alt)}
- animate(i,u,step,last4);
- $('#hint').style.opacity=clamp(1-cur*2);
- $('#bar').style.transform=`scaleX(${cur/(N*U)})`;
-}
-
-function animate(i,u,step,final){
- const end=step===3, f=end?clamp((u-3)/1.4):u>=3?1:u-Math.floor(u);
- const enter=i===0&&u<1?f+.5:f, out=end?1:u>=3?0:clamp((1-f)/.16);
- const o=Math.min(clamp(enter/.12),out), m=still.matches?0:1, side=W>720;
- panel.style.opacity=DEBUG_PORTALS?0:o; panel.style.visibility=o<.01||DEBUG_PORTALS?'hidden':'visible';
- const shift=(1-ease(clamp(enter/.2)))*36*m-(1-out)*24*m;
- panel.style.transform=side?`translate(${-Math.abs(shift)}px,-50%)`:`translateY(${Math.abs(shift)}px)`;
- const high=!side&&SCENES[i].portal.y>.65&&i<N-1; // hedef tabloyu kapatma
- panel.style.top=high?'64px':'';panel.style.bottom=high?'auto':'';
- panel.querySelectorAll('h2,p,blockquote,dl>div').forEach((el,j)=>{const a=m?ease(clamp((enter-j*.045)/.22)):1;
-  el.style.opacity=a;el.style.transform=`translateY(${(1-a)*22}px)`});
-}
-function tick(now){raf=0;const dt=clamp((now-last)/1000,0,.05);last=now;
- cur=still.matches?target:lerp(cur,target,1-Math.exp(-dt*7.5));
- if(Math.abs(target-cur)<.0005)cur=target;
- draw();raf=cur===target?0:requestAnimationFrame(tick)}
-const wake=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}};
-let span=1,oldW=0;
-const onScroll=()=>{target=clamp(scrollY/span)*(N*U-.01);wake()};
-function resize(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);ctx.imageSmoothingQuality='high';
- if(W!==oldW){const p=oldW?scrollY/span:null;oldW=W;span=N*U*H*.7;$('#track').style.height=span+H+'px';if(p!==null)scrollTo(0,p*span)}
- onScroll();draw()}
-
-SCENES.forEach((s,i)=>{const b=document.createElement('button');b.setAttribute('aria-label',s.name);b.title=s.name;
- b.onclick=()=>{scrollTo({top:(i*U+(i?.45:0))/(N*U-.01)*span,behavior:still.matches?'auto':'smooth'})};nav.append(b)});
-Promise.all(SCENES.map(s=>new Promise((ok,no)=>{s.img=new Image();s.img.onload=ok;s.img.onerror=no;s.img.src=s.src}))).then(()=>{
- addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',()=>{if(ready)resize()});ready=true;resize();cur=target;draw()
-}).catch(()=>panel.textContent='Görseller yüklenemedi. assets klasörünün index.html ile yan yana olduğunu kontrol edin.');
-addEventListener('keydown',e=>{if(e.key==='d'||e.key==='D'){DEBUG_PORTALS=!DEBUG_PORTALS;$('#dbg').hidden=!DEBUG_PORTALS;draw()}});
-cv.onclick=e=>{if(!DEBUG_PORTALS)return;const s=SCENES[Math.floor(cur/U)],c=camera(s,clamp((cur%U-3)/2),clamp((cur%U)/3));
- $('#dbg').hidden=false;$('#dbg').textContent=`${s.name}: x ${((e.clientX-c.x)/c.w).toFixed(4)}  y ${((e.clientY-c.y)/c.h).toFixed(4)}`};
-</script>
 <style>
   #mini-kronometre {
     position: fixed;
@@ -386,12 +223,14 @@ cv.onclick=e=>{if(!DEBUG_PORTALS)return;const s=SCENES[Math.floor(cur/U)],c=came
   <span id="krono-sure">00:00.0</span>
   <button type="button" id="krono-baslat" title="Başlat / Duraklat">▶</button>
   <button type="button" id="krono-sifirla" title="Sıfırla">↺</button>
-  <button type="button" id="krono-oto" title="3 dakikada baştan sona otomatik kaydır">⇄</button>
+  <button type="button" id="krono-oto" title="1,5 dakikada baştan sona otomatik kaydır (kronometre 3 dk)">⇄</button>
 </div>
 
 <script>
   (() => {
-    const SURE_MS = 180000; // Tam 3 dakika
+    const KAYDIRMA_SURESI_MS = 90000;  // Otomatik sayfa kaydırma: 1,5 dakika
+    const KRONO_HEDEF_MS = 180000;     // Kronometre ve renk eşikleri: 3 dakika
+
     const kutuEl = document.getElementById("mini-kronometre");
     const sureEl = document.getElementById("krono-sure");
     const baslatBtn = document.getElementById("krono-baslat");
@@ -463,7 +302,7 @@ cv.onclick=e=>{if(!DEBUG_PORTALS)return;const s=SCENES[Math.floor(cur/U)],c=came
     function otoAdim(now) {
       if (!otoAktif) return;
       const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      const oran = Math.min(1, (now - otoBaslangic) / SURE_MS);
+      const oran = Math.min(1, (now - otoBaslangic) / KAYDIRMA_SURESI_MS);
       const yeniY = otoBaslangicScroll + (maxScroll - otoBaslangicScroll) * oran;
 
       programatikScroll = true;
@@ -474,11 +313,10 @@ cv.onclick=e=>{if(!DEBUG_PORTALS)return;const s=SCENES[Math.floor(cur/U)],c=came
         otoRafId = requestAnimationFrame(otoAdim);
       } else {
         otoDurdur();
-        kronoDurdur();
       }
     }
 
-    function otoBaslatBaştan() {
+    function otoBaslatBastan() {
       otoDurdur();
       gecen = 0;
       calisiyor = false;
@@ -517,7 +355,7 @@ cv.onclick=e=>{if(!DEBUG_PORTALS)return;const s=SCENES[Math.floor(cur/U)],c=came
         otoDurdur();
         kronoDurdur();
       } else {
-        otoBaslatBaştan();
+        otoBaslatBastan();
       }
     });
 
@@ -528,7 +366,5 @@ cv.onclick=e=>{if(!DEBUG_PORTALS)return;const s=SCENES[Math.floor(cur/U)],c=came
     guncelle();
   })();
 </script>
-</body>
-</html>
 </body>
 </html>
